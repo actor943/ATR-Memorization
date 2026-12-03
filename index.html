@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f5ef" />
+    <title>ATR Memorization — Memorize unfamiliar English words</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="ATR Memorization home">
+          <span class="brand-mark">A</span>
+          <span>ATR Memorization</span>
+        </a>
+
+        <nav class="nav" aria-label="Main navigation">
+          <button class="nav-btn active" type="button" data-view="dashboard">Dashboard</button>
+          <button class="nav-btn" type="button" data-view="library">Library</button>
+          <button class="nav-btn" type="button" data-view="review">Review</button>
+        </nav>
+
+        <label class="language-select">
+          <span class="sr-only">Language</span>
+          <select id="languageSelect" aria-label="Language">
+            <option value="en">English</option>
+            <option value="zh-CN">中文</option>
+          </select>
+        </label>
+
+        <button class="primary-btn top-add" type="button" data-action="add-word">+ Add word</button>
+      </header>
+
+      <main>
+        <section id="dashboardView" class="view active" aria-labelledby="dashboardTitle">
+          <div class="hero">
+            <div class="hero-copy">
+              <p class="eyebrow">Daily vocabulary practice</p>
+              <h1 id="dashboardTitle">Turn unknown words into words you own.</h1>
+              <p>Small, focused reviews at the right time. Add a word once, then let the schedule keep it fresh.</p>
+              <div class="hero-actions">
+                <button class="primary-btn large" type="button" id="startReviewBtn">Start today's review</button>
+                <button class="secondary-btn large" type="button" data-action="open-library">Browse library</button>
+              </div>
+            </div>
+
+            <div class="hero-card">
+              <div class="due-ring" id="dueRing">
+                <span id="dueRingNumber">0</span>
+                <small>due now</small>
+              </div>
+              <p id="heroMessage">Your review queue is clear. Add a word to begin.</p>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card">
+              <span class="stat-label">Total words</span>
+              <strong id="statTotal">0</strong>
+              <small>in your collection</small>
+            </article>
+            <article class="stat-card accent">
+              <span class="stat-label">Due now</span>
+              <strong id="statDue">0</strong>
+              <small>ready to review</small>
+            </article>
+            <article class="stat-card">
+              <span class="stat-label">Mastered</span>
+              <strong id="statMastered">0</strong>
+              <small>5+ correct reviews</small>
+            </article>
+            <article class="stat-card">
+              <span class="stat-label">Streak</span>
+              <strong id="statStreak">0 days</strong>
+              <small>consecutive practice</small>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>Due today</h2>
+                  <p>Start here to keep your memory sharp.</p>
+                </div>
+                <button class="text-btn" type="button" data-action="open-library">See all</button>
+              </div>
+              <div id="dueList" class="compact-list"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>This week</h2>
+                  <p>Reviews completed each day.</p>
+                </div>
+              </div>
+              <div id="activityChart" class="activity-chart"></div>
+            </article>
+          </div>
+
+          <article class="panel recent-panel">
+            <div class="panel-head">
+              <div>
+                <h2>Recently added</h2>
+                <p>Your newest vocabulary.</p>
+              </div>
+              <button class="text-btn" type="button" data-action="open-library">View library</button>
+            </div>
+            <div id="recentList" class="compact-list"></div>
+          </article>
+        </section>
+
+        <section id="libraryView" class="view" aria-labelledby="libraryTitle">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Your collection</p>
+              <h1 id="libraryTitle">Word library</h1>
+              <p id="librarySummary">0 words</p>
+            </div>
+            <div class="toolbar">
+              <label class="search-field">
+                <span class="sr-only">Search words</span>
+                <input id="searchInput" type="search" placeholder="Search words or meanings" autocomplete="off" />
+              </label>
+              <div class="filter-group" id="filterGroup" role="group" aria-label="Filter words">
+                <button class="filter-btn active" type="button" data-filter="all">All</button>
+                <button class="filter-btn" type="button" data-filter="due">Due</button>
+                <button class="filter-btn" type="button" data-filter="new">New</button>
+                <button class="filter-btn" type="button" data-filter="learning">Learning</button>
+                <button class="filter-btn" type="button" data-filter="mastered">Mastered</button>
+              </div>
+              <button class="secondary-btn" type="button" id="importBtn">Import</button>
+              <div class="export-group" role="group" aria-label="Export format">
+                <button class="secondary-btn" type="button" id="exportJsonBtn">JSON</button>
+                <button class="secondary-btn" type="button" id="exportCsvBtn">CSV</button>
+              </div>
+              <div class="export-group" role="group" aria-label="Backup and restore">
+                <button class="secondary-btn" type="button" id="backupBtn">Save backup</button>
+                <button class="secondary-btn" type="button" id="restoreBtn">Restore</button>
+              </div>
+              <button class="primary-btn" type="button" data-action="add-word">+ Add word</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="word-table">
+              <thead>
+                <tr>
+                  <th>Word</th>
+                  <th>Meaning</th>
+                  <th>Tags</th>
+                  <th>Progress</th>
+                  <th>Next review</th>
+                  <th><span class="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="wordTableBody"></tbody>
+            </table>
+          </div>
+
+          <div id="libraryEmpty" class="empty-state hidden">
+            <div class="empty-icon">Aa</div>
+            <h2>No words found</h2>
+            <p id="libraryEmptyText">Add your first word or try a sample set.</p>
+            <div class="empty-actions">
+              <button class="primary-btn" type="button" data-action="add-word">Add a word</button>
+              <button class="secondary-btn" type="button" id="loadSamplesBtn">Load sample words</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="reviewView" class="view" aria-labelledby="reviewTitle">
+          <div class="review-shell">
+            <div class="review-topline">
+              <button class="ghost-btn" type="button" data-action="open-dashboard">← Dashboard</button>
+              <span id="reviewProgressText" class="muted">0 of 0</span>
+            </div>
+            <div class="progress-track"><div id="reviewProgressBar" class="progress-bar"></div></div>
+
+            <div id="reviewEmpty" class="empty-state review-empty hidden">
+              <div class="empty-icon">✓</div>
+              <h2>You're all caught up</h2>
+              <p>There are no words due right now. Add a new word or come back later.</p>
+              <div class="empty-actions">
+                <button class="primary-btn" type="button" data-action="add-word">Add a word</button>
+                <button class="secondary-btn" type="button" data-action="open-library">Open library</button>
+              </div>
+            </div>
+
+            <div id="reviewCardArea">
+              <p class="review-prompt">What does this word mean?</p>
+              <article id="flashcard" class="flashcard" tabindex="0" aria-label="Flashcard">
+                <div class="flashcard-front">
+                  <span id="cardStage" class="stage-pill">New word</span>
+                  <h2 id="cardTerm">—</h2>
+                  <p class="card-hint">Click the card or press Space to reveal</p>
+                </div>
+                <div id="cardBack" class="flashcard-back hidden">
+                  <div id="cardMeaning" class="card-meaning"></div>
+                  <p id="cardExample" class="card-example"></p>
+                  <p id="cardNote" class="card-note"></p>
+                </div>
+              </article>
+
+              <button id="revealBtn" class="primary-btn large reveal-btn" type="button">Reveal meaning</button>
+
+              <div id="reviewActions" class="review-actions hidden">
+                <button class="rating-btn again" type="button" data-grade="again"><strong>Again</strong><span>10 min · 1</span></button>
+                <button class="rating-btn hard" type="button" data-grade="hard"><strong>Hard</strong><span>Short · 2</span></button>
+                <button class="rating-btn good" type="button" data-grade="good"><strong>Good</strong><span>Steady · 3</span></button>
+                <button class="rating-btn easy" type="button" data-grade="easy"><strong>Easy</strong><span>Long · 4</span></button>
+              </div>
+
+              <p class="keyboard-hint">Space to reveal · 1 Again · 2 Hard · 3 Good · 4 Easy</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="wordDialog" class="word-dialog" aria-labelledby="dialogTitle">
+      <form id="wordForm">
+        <div class="dialog-head">
+          <div>
+            <p class="eyebrow">Vocabulary</p>
+            <h2 id="dialogTitle">Add a word</h2>
+          </div>
+          <button class="icon-btn" type="button" id="closeDialog" aria-label="Close dialog">×</button>
+        </div>
+
+        <input id="wordId" type="hidden" />
+        <label class="field">
+          <span>Word <b>*</b></span>
+          <input id="wordTerm" type="text" maxlength="80" required placeholder="e.g. resilient" autocomplete="off" />
+        </label>
+        <label class="field">
+          <span>Meaning <b>*</b></span>
+          <textarea id="wordMeaning" rows="3" required placeholder="Able to recover after difficulty"></textarea>
+        </label>
+        <div class="form-row">
+          <label class="field">
+            <span>Example sentence</span>
+            <textarea id="wordExample" rows="2" placeholder="She remained resilient after the setback."></textarea>
+          </label>
+          <label class="field">
+            <span>Personal note</span>
+            <textarea id="wordNote" rows="2" placeholder="A useful word for describing people"></textarea>
+          </label>
+        </div>
+        <label class="field">
+          <span>Tags</span>
+          <input id="wordTags" type="text" placeholder="personality, writing" />
+          <small>Separate multiple tags with commas.</small>
+        </label>
+        <p id="formError" class="form-error" role="alert"></p>
+
+        <div class="dialog-actions">
+          <button class="secondary-btn" type="button" id="cancelWord">Cancel</button>
+          <button class="primary-btn" type="submit" id="saveWord">Save word</button>
+        </div>
+      </form>
+    </dialog>
+
+    <input id="importInput" type="file" accept=".json,.csv,.wordkeeper,application/json,text/csv" hidden />
+    <input id="backupInput" type="file" accept=".wordkeeper,.json,application/json" hidden />
+    <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
